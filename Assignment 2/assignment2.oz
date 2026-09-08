@@ -159,9 +159,40 @@ fun {ExpressionTree Tokens}
 end
 
 {Show {ExpressionTree {Tokenize {Lex "3 10 9 * - 7 +"}}}}
-        
 
+%% TASK 3 %%
 
+% Q1: Describe the grammar that defines the language whose strings are the lexemes in Task 1 using a formal notation. 
+% This means not using EBNF, but using the formal notation with sets and tuples. Refer to slide 53 in Lecture 2
+% A1:
+% V (Non-terminals) = {lexeme, number, digit, operator, command}
+% S (Terminals)= {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, +, -, *, /, p, d, i, c}
+% R = {(lexeme, number), (lexeme, operator), (lexeme, command), 
+%       (number, digit), (number, digit number), 
+%       (digit, 0), (digit, 1), (digit, 2), (digit, 3), (digit, 4), (digit, 5), (digit, 6), (digit, 7), (digit, 8), (digit, 9),
+%       (operator, +), (operator, -), (operator, *), (operator, /), (command, p), (command, d), (command, i), (command, c)}
+% v_s = lexeme
 
+% Q2: Describe the grammar that defines the language whose strings are the records 
+% returned by the ExpressionTree function in Task 2, using (E)BNF
+% A2: 
+% <digit> ::= "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9"
+% <number> ::= <digit> | <digit><number>
+% <operator> ::= "plus" | "minus" | "multiply" | "divide"
+% <expression> ::= <number> 
+%                   | <operator>(<expression> <expression>)
 
+% Q3: Which kind of grammar is the grammar you defined in Q1?
+% Is it regular, context-free, context-sensitive, or unconstrained? What about the one from Q2?
+% A3: 
+% The grammar in Q1 is context-free. 
+% A regular grammar requires the right side of the rules to start with a terminal symbol.
+% In the rule (number, digit number) the right side starts with a non-terminal symbol (digit).
+% Because it is defined in terms of non-terminals, it is not regular.
+% The grammar in Q2 is also context-free. 
+% A Regular Grammar only allows a single non-terminal to carry the derivation forward in a straight line, 
+% it cannot branch out to evaluate two separate <expression> variables.
+% The rule <expression> ::= <operator>(<expression> <expression>) calls itself recursively twice, 
+% which is not allowed in a regular grammar.
+% So it is a context-free grammar.
 
