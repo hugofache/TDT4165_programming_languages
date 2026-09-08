@@ -1,7 +1,7 @@
 %%% PROGRAMMING LANGUAGES - ASSIGNMENT 2 %%%
 %%% Author: Hugo Fache %%%
 
-\insert 'List.oz'
+%\insert 'List.oz'
 
 %% TASK 1 %%
 % Description: The mdc splits the input string into lexemes by splitting on spaces. 
