@@ -133,8 +133,36 @@ end
 % PART 6A %
 % No the Sum function is not tail recursive. 
 % This function starts from the last element of the list. The sum is added from back to front
+% To make this tail recursive, we add an accumulator 
+% that keeps track of the sum while we iterate from front to back through the list
 
 declare SumTail in
 
 fun {SumTail List}
-    
+    local SumIterate in
+        fun {SumIterate List Accumulator}
+            if List == nil then Accumulator
+            else {SumIterate List.2 Accumulator+List.1}
+            end
+        end
+
+        {SumIterate List 0}
+    end
+end
+
+{System.show 'SumTail Test Case: (should return 10)'}
+{System.show {SumTail [1 2 3 4]}}
+
+% PART 6B %
+% The benefit of using tail recursion is that instead of iterating through the list and 
+% then making the addition by unwinding this iteration again, 
+% we can keep track of the sum while iterating through the list, and dont need to go back up the list again to make the addition.
+% This keep the memory usage constant and the function more efficient
+% -> Add to pdf report
+
+% PART 6C %
+% Not all programming languages that allow it, benefit from tail recursion.
+% In a lot of high level languages, using recursion uses a lot of memory because every function call
+% adds a frame on the callstack and it kept track of until the function returns.
+% In these languages deep recursion uses a lot of memory and can cause stack overflow.
+% -> Add to pdf report
