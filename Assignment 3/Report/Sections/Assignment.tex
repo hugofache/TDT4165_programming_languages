@@ -1,0 +1,43 @@
+% Author - Hugo Fache
+\section*{Task 1: Procedural Abstraction}
+\addcontentsline{toc}{section}{Task 1: Procedural Abstraction}
+
+The procedure \texttt{QuadraticEquation} converts integer coefficients to floats, computes the discriminant, and binds the result flag and the two solutions. A procedural abstraction is useful because it packages a computation so that it can be reused through a clear interface. A procedure produces its results by binding output arguments, while a function returns a value and can be used as part of an expression.
+
+For $A=2$, $B=1$, and $C=-1$, the output is \texttt{RealSol=true}, $X1=0.5$, and $X2=-1.0$.\\ 
+For $A=2$, $B=1$, and $C=2$, the output is \texttt{RealSol=false}. There are no real solutions so $X1$ and $X2$ remain unbound.
+
+\section*{Task 2: Genericity}
+\addcontentsline{toc}{section}{Task 2: Genericity}
+
+\texttt{Sum} recursively traverses the list and adds each element. For \texttt{[1 2 3 4]}, it returns $10$.
+
+\section*{Task 3: Right Fold}
+\addcontentsline{toc}{section}{Task 3: Right Fold}
+
+\texttt{RightFold} first checks whether the list is empty. If it is empty, it returns the neutral element \texttt{U}. Otherwise, it recursively folds the tail and applies \texttt{Op} to the head and the recursive result. This produces a right-associative calculation.
+
+\texttt{Length} uses the operation \texttt{1 + Y} and neutral element $0$, while \texttt{Sum} uses \texttt{X + Y} and neutral element $0$.
+
+LeftFold and RightFold give the same result for length and sum because both use an addition in their operation, which is associative. Division or subtraction are not associative, so using these operations would give different results for left and right fold.
+
+For the product of list elements, the appropriate neutral element is $1$. This is the neutral element of multiplication. Using $0$ like in the addition operation would always make the result equal to $0$.
+
+\section*{Task 4: Instantiation}
+\addcontentsline{toc}{section}{Task 4: Instantiation}
+
+\texttt{Quadratic} returns a function. Calling the returned function with $X$ calculates $AX^2+BX+C$. For \texttt{\{\{Quadratic 3 2 1\} 2\}}, the result is $17$.
+
+\section*{Task 5: Embedding}
+\addcontentsline{toc}{section}{Task 5: Embedding}
+
+\texttt{LazyNumberGenerator} returns a pair containing the current value and a function. Calling the function creates the next pair, so values are generated on demand rather than constructing the entire infinite list. The limitation is that each next value must be requested explicitly by calling the stored function.
+
+\section*{Task 6: Tail Recursion}
+\addcontentsline{toc}{section}{Task 6: Tail Recursion}
+
+The original \texttt{Sum} function is not tail recursive. It starts from the last element of the list, and additions are performed while the recursive calls return. The tail-recursive version introduces an accumulator that keeps track of the sum while iterating from the front of the list.
+
+The benefit of using tail recursion is that instead of iterating through the list and then making the addition by unwinding this iteration again, the sum is kept while iterating through the list, without needing to go back up the list. This keeps memory usage constant and makes the function more efficient.
+
+Not all programming languages that allow recursion benefit from tail recursion. In many high-level languages, recursive calls use memory because every call adds a frame to the call stack until the function returns. In these languages, deep recursion uses a lot of memory and can cause stack overflow. Oz supports last call optimization, which allows tail-recursive functions to run in constant space.

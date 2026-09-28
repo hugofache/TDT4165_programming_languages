@@ -64,13 +64,13 @@ end
 
 %% TASK 3 %%
 % PART 3A & 3B %
+% More explanation in pdf
 declare RightFold in
 fun {RightFold List Op U}
     if List == nil then U % if list is empty, we finised iterating over list, return neutral element
     else {Op List.1 {RightFold List.2 Op U}} % if list is not empty, apply operation to first element and result of iteration over rest of list
     end
 end
-% -> Need to put comments in pdf report
 
 {System.show 'RightFold Test Case Sum: (should return 10)'}
 {System.show {RightFold [1 2 3 4] fun {$ X Y} X + Y end 0}} 
@@ -88,14 +88,10 @@ fun {Sum List}
 end
 
 % PART 3D %
-% Leftfold and Rightfold give the same result for length and sum because both use an addition in their operation, which is assosiative.
-% Division or subtraction are not assosiative, so using these operation would give different results for left and rightfold.
-% -> Need to put in pdf report
+% Answered in pdf
 
 % PART 3E %
-% When implementing the product of list elements, the neutral element would be 1. This is the neutral element of multiplication. 
-% Using 0 like in the addition operation would always make the result equal 0
-% -> Need to put in pdf report
+% Answered in pdf
 
 
 %% TASK 4 %%
@@ -131,10 +127,7 @@ end
 %% TASK 6 %%
 
 % PART 6A %
-% No the Sum function is not tail recursive. 
-% This function starts from the last element of the list. The sum is added from back to front
-% To make this tail recursive, we add an accumulator 
-% that keeps track of the sum while we iterate from front to back through the list
+% Explanation in pdf
 
 declare SumTail in
 
@@ -154,15 +147,7 @@ end
 {System.show {SumTail [1 2 3 4]}}
 
 % PART 6B %
-% The benefit of using tail recursion is that instead of iterating through the list and 
-% then making the addition by unwinding this iteration again, 
-% we can keep track of the sum while iterating through the list, and dont need to go back up the list again to make the addition.
-% This keep the memory usage constant and the function more efficient
-% -> Add to pdf report
+% Answered in pdf
 
 % PART 6C %
-% Not all programming languages that allow it, benefit from tail recursion.
-% In a lot of high level languages, using recursion uses a lot of memory because every function call
-% adds a frame on the callstack and it kept track of until the function returns.
-% In these languages deep recursion uses a lot of memory and can cause stack overflow.
-% -> Add to pdf report
+% Answered in pdf
