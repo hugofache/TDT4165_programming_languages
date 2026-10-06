@@ -1,6 +1,7 @@
 package example
 import java.util.concurrent.locks.ReentrantLock
 
+// Original with race conditions
 object ConcurrencyTroubles {
   private var value1: Int = 1000
   private var value2: Int = 0

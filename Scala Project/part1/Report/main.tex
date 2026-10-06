@@ -91,7 +91,7 @@ Two different synchronization mechanisms were implemented in \texttt{Concurrency
 
 \begin{enumerate}
     \item \textbf{Intrinsic Lock via \texttt{synchronized} (\texttt{ConcurrencyTroublesSafeSync}):} The \texttt{synchronized} keyword is used to create an intrinsic lock on the functions. This makes the functions atomic.
-    \item \textbf{Explicit Mutex via \texttt{ReentrantLock} (\texttt{ConcurrencyTroublesSafeLock}):} An explicit \texttt{java.util.concurrent.locks.ReentrantLock} (\texttt{mutex}) is acquired via \texttt{mutex.lock()} before accessing or updating \texttt{value1}, \texttt{value2}, and \texttt{sum}, and released via \texttt{mutex.unlock()} afterward.
+    \item \textbf{Explicit Mutex via \texttt{ReentrantLock} (\texttt{ConcurrencyTroublesSafeLock}):} An explicit \texttt{java.util.\allowbreak concurrent.\allowbreak locks.\allowbreak ReentrantLock} (\texttt{mutex}) is acquired via \texttt{mutex.lock()} before accessing or updating \texttt{value1}, \texttt{value2}, and \texttt{sum}, and released via \texttt{mutex.unlock()} afterward.
 \end{enumerate}
 
 \end{document}
