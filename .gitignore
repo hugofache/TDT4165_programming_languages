@@ -36,3 +36,13 @@ Desktop.ini
 # Generated documents and compiled Mozart/Oz files
 *.pdf
 *.ozf
+
+# Scala / sbt
+target/
+project/target/
+project/project/
+.bsp/
+.metals/
+.bloop/
+*.class
+*.log
