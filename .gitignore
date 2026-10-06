@@ -34,7 +34,7 @@ Desktop.ini
 *.xdv
 
 # Generated documents and compiled Mozart/Oz files
-*.pdf
+#*.pdf
 *.ozf
 
 # Scala / sbt
