@@ -1,0 +1,97 @@
+% Template Author - Jon Arnt Kårstad, NTNU IMT
+% Text Author - Hugo Fache
+\documentclass{article}
+
+% Importing document settings from our file "packages.sty"
+\usepackage{packages}
+\usepackage{listings}
+
+% Configure Scala syntax highlighting for listings
+\lstset{
+    language=Scala,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{gray}\itshape,
+    stringstyle=\color{red},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=8pt,
+    showstringspaces=false,
+    breaklines=true,
+    frame=single,
+    tabsize=2
+}
+
+% Beginning of document
+\begin{document}
+
+% Inserting title page
+\import{./}{title}
+
+% Defining front matter settings (Norsk: innstillinger for forord m.m.)
+\frontmatter
+
+% Inserting table of contents
+\tableofcontents
+
+% Inserting list of figures & list of tables
+%\listoffigures
+%\listoftables
+
+% Defining main matter settings (Norsk: innstillinger for hoveddelen av teksten)
+\mainmatter
+
+\section*{Task 1: Scala Introduction}
+\addcontentsline{toc}{section}{Task 1: Scala Introduction}
+
+\subsection*{Task 1(d): Difference Between \texttt{Int} and \texttt{BigInt}}
+\addcontentsline{toc}{subsection}{Task 1(d): Difference Between \texttt{Int} and \texttt{BigInt}}
+The primary difference between \texttt{Int} and \texttt{BigInt} lies in their numerical range. An Int is a 32-bit signed integer, which can represent values from -2,147,483,648 to 2,147,483,647. A BigInt can represent arbitrarily large integers, limited only by the available heap memory of the system. This makes BigInt suitable for calculations that exceed the range of Int.
+
+\section*{Task 2: Higher-Order Programming in Scala}
+\addcontentsline{toc}{section}{Task 2: Higher-Order Programming in Scala}
+
+\subsection*{Task 2(b): Differences Between Oz and Scala Implementations}
+\addcontentsline{toc}{subsection}{Differences Between Oz and Scala Implementations}
+
+\begin{itemize}
+  \item Scala uses return values instead of unbound variables.
+  \item \texttt{Option} (Optional) is used instead of keeping a variable unbound when there is no solution.
+  \item Oz is dynamically typed but does not perform automatic \texttt{int} to \texttt{double} conversion, whereas Scala is statically typed but automatically converts \texttt{int} to \texttt{double}.
+  \item In Scala, \texttt{def} is used for both procedures (no return value / void return) and functions (with a return value).
+  \item Anonymous functions in Oz use the syntax \texttt{fun \{\$ X\} ... end}, whereas Scala uses the lambda expression \texttt{(x: Double) => ...}.
+\end{itemize}
+
+
+\section*{Task 3: Concurrency in Scala}
+\addcontentsline{toc}{section}{Task 3: Concurrency in Scala}
+
+\subsection*{Task 3(b): Analysis of \texttt{ConcurrencyTroubles.scala}}
+\addcontentsline{toc}{subsection}{Task 3(b): Analysis of \texttt{ConcurrencyTroubles.scala}}
+
+\paragraph{What is this code supposed to do?}
+The first value moves one unit to the second value until it has none left, after which they are reset to the starting values of 1000 and 0. The total sum is supposed to remain constant at 1000.
+
+\paragraph{Is it working as expected?}
+No, the sum drifts away from 1000.
+
+\paragraph{What do you think is happening?}
+There is a race condition. Both threads are manipulating the same shared data and there is no synchronization. The operations (removing from \texttt{value1}, adding to \texttt{value2}, and updating the \texttt{sum}) are not atomic, so the threads interleave these operations without synchronization.
+
+\paragraph{Would it be possible to experience the same behavior in Oz? Why or why not?}
+Variables in Oz are immutable. Once assigned, a variable cannot be changed afterwards. Because you can never overwrite an existing variable, two threads can never overwrite each other's outcomes. They would need to create a new variable each time, which would also eliminate the shared data as each thread would make its own separate local variables (defeating the purpose of using multiple threads on the same data). If the threads were to share data using unbound variables, the threads would automatically wait for the variables to be bound.
+
+\paragraph{Give one example of how this behavior could impact a real application.}
+In financial software, concurrent transfers of money without transactional synchronization could cause double spending or money to vanish.
+
+\subsection*{Task 3(c): Thread-Safe Implementations}
+\addcontentsline{toc}{subsection}{Task 3(c): Thread-Safe Implementations}
+Two different synchronization mechanisms were implemented in \texttt{ConcurrencyTroubles.scala} to make the program thread-safe:
+
+\begin{enumerate}
+    \item \textbf{Intrinsic Lock via \texttt{synchronized} (\texttt{ConcurrencyTroublesSafeSync}):} The \texttt{synchronized} keyword is used to create an intrinsic lock on the functions. This makes the functions atomic.
+    \item \textbf{Explicit Mutex via \texttt{ReentrantLock} (\texttt{ConcurrencyTroublesSafeLock}):} An explicit \texttt{java.util.concurrent.locks.ReentrantLock} (\texttt{mutex}) is acquired via \texttt{mutex.lock()} before accessing or updating \texttt{value1}, \texttt{value2}, and \texttt{sum}, and released via \texttt{mutex.unlock()} afterward.
+\end{enumerate}
+
+\end{document}
