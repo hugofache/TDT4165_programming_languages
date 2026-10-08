@@ -10,56 +10,103 @@ class Bank(val allowedAttempts: Integer = 3) {
 
     def processing : Boolean = !transactionsPool.isEmpty
 
-    // TODO
     // Adds a new transaction for the transfer to the transaction pool
-    def transfer(from: String, to: String, amount: Double): Unit = ???
+    def transfer(from: String, to: String, amount: Double): Unit = {
+        val transaction = new Transaction(from, to, amount, allowedAttempts)
+        transactionsPool.add(transaction)
+    }
 
-    // TODO
     // Process the transactions in the transaction pool
     // The implementation needs to be completed and possibly fixed
     def processTransactions: Unit = {
 
-        // val workers : List[Thread] = transactionsPool.iterator.toList
-        //                                        .filter(/* select only pending transactions */)
-        //                                        .map(processSingleTransaction)
+        val workers : List[Thread] = transactionsPool.iterator.toList
+                                                .filter(_.getStatus() == TransactionStatus.PENDING)
+                                                .map(processSingleTransaction)
 
-        // workers.map( element => element.start() )
-        // workers.map( element => element.join() )
+        workers.foreach( _.start() )
+        workers.foreach( _.join() )
 
-        /* TODO: change to select only transactions that succeeded */
-        // val succeded : List[Transaction] = transactionsPool
+        val succeeded : List[Transaction] = transactionsPool.iterator.toList
+                                                .filter(_.getStatus() == TransactionStatus.SUCCESS)
 
-        /* TODO: change to select only transactions that failed */
-        // val failed : List[Transaction] = transactionsPool
+        val failed : List[Transaction] = transactionsPool.iterator.toList
+                                                .filter(_.getStatus() == TransactionStatus.FAILED)
 
-        // succeded.map(/* remove transactions from the transaction pool */)
-        // succeded.map(/* add transactions to the completed transactions queue */)
+        succeeded.foreach(t => {
+            transactionsPool.remove(t)
+            completedTransactions.add(t)
+        })
 
-        //failed.map(t => { 
-            /*  transactions that failed need to be set as pending again; 
-                if the number of retry has exceeded they also need to be removed from
-                the transaction pool and to be added to the queue of completed transactions */
-        //})
+        failed.foreach(t => { 
+            if(t.getAttempts() >= allowedAttempts) {
+                transactionsPool.remove(t)
+                completedTransactions.add(t)
+            }
+            else {
+                t.setStatus(TransactionStatus.PENDING)
+            }
+        })
 
         if(!transactionsPool.isEmpty) {
             processTransactions
         }
     }
 
-    // TODO
     // The function creates a new thread ready to process
     // the transaction, and returns it as a return value
-    private def processSingleTransaction(t : Transaction) : Thread =  ???
+    private def processSingleTransaction(t : Transaction) : Thread =  {
+        new Thread {
+            override def run(): Unit = {
+                t.incrementAttempts()
+
+                accountsRegistry.synchronized {
+                    val optionalSourceAccount = accountsRegistry.get(t.from)
+                    val optionalDestinationAccount = accountsRegistry.get(t.to)
+
+                    (optionalSourceAccount, optionalDestinationAccount) match {
+                        case (Some(sourceAccount), Some(destinationAccount)) => {
+                            sourceAccount.withdraw(t.amount) match {
+                                case Right(newSourceAccount) => {
+                                    destinationAccount.deposit(t.amount) match {
+                                        case Right(newDestinationAccount) => {
+                                            accountsRegistry(t.from) = newSourceAccount
+                                            accountsRegistry(t.to) = newDestinationAccount
+                                            t.setStatus(TransactionStatus.SUCCESS)
+                                        }
+                                        case Left(errorMessage) => {
+                                            t.setStatus(TransactionStatus.FAILED)
+                                        }
+                                    }
+                                }
+                                case Left(errorMessage) => {
+                                    t.setStatus(TransactionStatus.FAILED)
+                                }
+                            }
+                        }
+                        case _ => {
+                            t.setStatus(TransactionStatus.FAILED)
+                        }
+                    }
+                }
+            }
+        }
+    }
 
 
-    // TODO
     // Creates a new account and returns its code to the user.
     // The account is stored in the local registry of bank accounts.
-    def createAccount(initialBalance: Double) : String = ???
+    def createAccount(initialBalance: Double) : String = accountsRegistry.synchronized {
+        val code = java.util.UUID.randomUUID().toString
+        val account = new Account(code, initialBalance)
+        accountsRegistry += (code -> account)
+        code
+    }
 
 
-    // TODO
     // Return information about a certain account based on its code.
     // Remember to handle the case in which the account does not exist
-    def getAccount(code : String) : Option[Account] = ???
+    def getAccount(code : String) : Option[Account] = accountsRegistry.synchronized {
+        accountsRegistry.get(code)
+    }
 }
