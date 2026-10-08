@@ -1,0 +1,56 @@
+% Author - Jon Arnt Kårstad, NTNU IMT
+\documentclass{article}
+
+% Importing document settings from our file "packages.sty"
+\usepackage{packages}
+
+% Beginning of document
+\begin{document}
+
+% Inserting title page
+\import{./}{title}
+
+% Defining front matter settings (Norsk: innstillinger for forord m.m.)
+%\frontmatter
+
+% Inserting table of contents
+%\tableofcontents
+
+% Inserting list of figures & list of tables
+%\listoffigures
+%\listoftables
+
+% Defining main matter settings (Norsk: innstillinger for hoveddelen av teksten)
+\mainmatter
+
+\section*{Task 3: Explain how the code works}
+
+\subsection*{1. How does the code of the bank system work?}
+The banking system is structured around an immutable model and a concurrent, round-based transaction processing. Account instances are immutable, withdrawing and depositing create new Account states wrapped in Either[String, Account] without side effects or exceptions. The Bank manages an accountsRegistry and coordinates transfers via a TransactionPool. When processTransactions runs, each pending transaction is assigned a dedicated worker thread. After all worker threads finish (join()), transactions are categorised: successful transfers move to completedTransactions, while failed transfers are reset to PENDING and retried in later rounds until they either succeed or exhaust allowedAttempts.
+
+\subsection*{2. Which features of the system were the easiest to implement and why?}
+The Account operations, the Transaction operations and the basic Bank registration methods (createAccount and getAccount) were the most straightforward. The concurrency synchronisation implemented in these functions to make the methods thread-safe.
+
+\subsection*{3. Which features of the system were the most challenging to implement and why?}
+The transaction execution in processSingleTransaction was the most challenging. Most of the concurrent reads or writes were already guarded with the synchronisation in the basic operations methods, but navigating the Option or Either outputs was messy and harder to understand at first.
+
+\subsection*{4. Summary of implementations to pass tests}
+Replaced stub signatures in Account.scala with Either[String, Account], returning new Account instances on valid amounts and descriptive Left values on invalid amounts or insufficient funds. Implemented a thread-safe TransactionPool using an internal ListBuffer protected by monitor synchronization, returning iterators. Extended Transaction with thread-safe methods to update status and increment attempt counters. Completed Bank.scala by implementing thread-safe account creation, retrieval, and transfer registration. Also implemented a multi-threaded processTransactions that joins all worker threads, updates account states atomically, retries failed transactions up to allowedAttempts, and moves finished transactions to completedTransactions. And finally, implemented processSingleTransaction that defines threads to execute the transactions, handles the success and failure cases from the Option and Either outputs, and updates the transaction status accordingly. This thread's run function is also wrapped in a monitor synchronisation on accountsRegistry to ensure atomic reads and writes to the transaction states.
+
+% Introduction explaining this LaTeX-template
+%\import{./Sections/}{Introduction}
+
+% Example section added from an external tex-file, here located in ./Sections/
+%\import{./Sections/}{Example_section}
+
+
+% Printing bibliography
+%\newpage
+%\printbibliography[heading = bibintoc, title = Bibliography]    % 'bibintoc' inserts our bibliography into the table of contents
+
+% Inserting appendix with separate settings
+%\addappendix
+%\import{./Appendices/}{example_appendix}
+
+% End of document
+\end{document}
