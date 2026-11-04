@@ -1,0 +1,139 @@
+% Template Author - Jon Arnt Kårstad, NTNU IMT
+\documentclass{article}
+
+% Importing document settings from our file "packages.sty"
+\usepackage{packages}
+\usepackage{listings}
+\usepackage{xcolor}
+
+% Code snippet styling
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{teal}\itshape,
+    stringstyle=\color{purple},
+    showstringspaces=false
+}
+
+% Beginning of document
+\begin{document}
+
+% Inserting title page
+\import{./}{title}
+
+\mainmatter
+
+\section{Task 1: Constraint Programming}
+
+\subsection{Implementation \& Explanation}
+The predicate \texttt{payment/2} uses finite domain constraint logic programming (\texttt{clpfd}) to compute coin combinations without hardcoding coin values:
+\begin{itemize}
+    \item \textbf{Pattern Matching:} Decomposes the coin list into \texttt{coin(AmountNeeded, Value, Available)}.
+    \item \textbf{Domain Bounds:} Constrains \texttt{AmountNeeded} to $0 \dots \text{Available}$ via \texttt{in}.
+    \item \textbf{Linear Accumulation:} Constrains \texttt{Sum \#= AmountNeeded * Value + TailSum} recursively.
+    \item \textbf{Base Case:} \texttt{payment(0, [])} terminates when the target sum reaching zero aligns with an empty coin list.
+\end{itemize}
+
+\begin{lstlisting}[language=Prolog, caption=Task 1 Implementation]
+payment(0, []).
+payment(Sum, [coin(AmountOfCoinsNeeded, ValueOfCoin, AmountOfCoinsAvailable)|Tail]) :-
+    AmountOfCoinsNeeded in 0..AmountOfCoinsAvailable,
+    Sum #= AmountOfCoinsNeeded*ValueOfCoin + TailSum,
+    payment(TailSum, Tail).
+\end{lstlisting}
+
+\subsection{Query Verification}
+\textbf{1. Residual Constraint Store Query (Unlabeled):}
+\begin{verbatim}
+?- payment(25, [coin(Ones,1,11),coin(Fives,5,4),coin(Tens,10,3),coin(Twenties,20,2)]).
+Ones in 0..11,
+Ones+_3442#=25,
+_3442 in 14..25,
+_3442#=5*Fives+_1370,
+Fives in 0..4,
+_1370 in 0..25,
+_1370#=10*Tens+_1412,
+Tens in 0..2,
+_1412 in 0..20,
+_1412#=20*Twenties,
+Twenties in 0..1
+\end{verbatim}
+
+\textbf{2. Labeled Solutions Query:}
+\begin{verbatim}
+?- payment(25, [coin(Ones,1,11),coin(Fives,5,4),coin(Tens,10,3),coin(Twenties,20,2)]),
+   label([Ones, Fives, Tens, Twenties]).
+\end{verbatim}
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{cccc}
+\hline
+\textbf{Ones (1)} & \textbf{Fives (5)} & \textbf{Tens (10)} & \textbf{Twenties (20)} \\ \hline
+0 & 1 & 0 & 1 \\
+0 & 1 & 2 & 0 \\
+0 & 3 & 1 & 0 \\
+5 & 0 & 0 & 1 \\
+5 & 0 & 2 & 0 \\
+5 & 2 & 1 & 0 \\
+5 & 4 & 0 & 0 \\
+10 & 1 & 1 & 0 \\
+10 & 3 & 0 & 0 \\ \hline
+\end{tabular}
+\caption{All 9 valid coin combination solutions for target sum 25.}
+\end{table}
+
+
+\section{Task 2: Relational Programming}
+
+\subsection{Task 2.1: Cabin Path Planner (\texttt{plan/4})}
+The predicate \texttt{plan/4} delegates to a recursive helper \texttt{path/5} carrying an accumulator list of visited nodes:
+\begin{itemize}
+    \item \textbf{Loop Prevention:} Maintains \texttt{Visited} history to enforce \texttt{not(member(Next, Visited))}.
+    \item \textbf{Graph Traversal:} Navigates connected edges matching facts \texttt{distance(Current, Next, StepDist, 1)}.
+    \item \textbf{Distance Summation:} Aggregates total edge costs along backtracking paths using CLP(FD) constraint \texttt{\#=}.
+\end{itemize}
+
+\begin{lstlisting}[language=Prolog, caption=Task 2.1 Planner Implementation]
+plan(Cabin1, Cabin2, Path, TotalDistance) :-
+    path(Cabin1, Cabin2, [Cabin1], Path, TotalDistance).
+
+path(Target, Target, _, [Target], 0).
+path(Current, Target, Visited, [Current | PathTail], TotalDistance) :-
+    not(Current = Target),
+    distance(Current, Next, StepDistance, 1),
+    not(member(Next, Visited)),
+    path(Next, Target, [Next | Visited], PathTail, RestDistance),
+    TotalDistance #= StepDistance + RestDistance.
+\end{lstlisting}
+
+\textbf{Query Verification:}
+\begin{verbatim}
+?- plan(c1, c2, Path, TotalDistance).
+Path = [c1, c2], TotalDistance = 10 ;
+Path = [c1, c4, c2], TotalDistance = 19 ;
+Path = [c1, c5, c2], TotalDistance = 25.
+\end{verbatim}
+
+\subsection{Task 2.2: Shortest Path Planner (\texttt{bestplan/4})}
+The predicate \texttt{bestplan/4} optimizes path selection using negation-as-failure:
+\begin{itemize}
+    \item Generates candidate paths and distances via \texttt{plan(Cabin1, Cabin2, Path, Distance)}.
+    \item Asserts minimality by checking that no alternative valid path exists with \texttt{OtherDistance < Distance}.
+\end{itemize}
+
+\begin{lstlisting}[language=Prolog, caption=Task 2.2 Shortest Path Implementation]
+bestplan(Cabin1, Cabin2, Path, Distance) :-
+    plan(Cabin1, Cabin2, Path, Distance),
+    not((plan(Cabin1, Cabin2, _, OtherDistance), OtherDistance < Distance)).
+\end{lstlisting}
+
+\textbf{Query Verification:}
+\begin{verbatim}
+?- bestplan(c1, c2, Path, Distance).
+Path = [c1, c2],
+Distance = 10.
+\end{verbatim}
+
+\end{document}
